@@ -30,7 +30,7 @@ export class AlertBuilder {
          heightAuto: false,
          html: message_,
          icon: icon_,
-         target: "ion-nav",
+         target: "ion-router-outlet",
          titleText: title_
       }
 
@@ -53,7 +53,7 @@ export class AlertBuilder {
          html: message_,
          icon: AlertIcon.question,
          showCancelButton: true,
-         target: "ion-nav",
+         target: "ion-router-outlet",
          titleText: title_
       }
 

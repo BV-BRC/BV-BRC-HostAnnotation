@@ -12,19 +12,19 @@ export class CurationTabs {
          <ion-tabs>
 
             <ion-tab tab="tab-home">
-               <ion-nav></ion-nav>
+               <ion-router-outlet></ion-router-outlet>
             </ion-tab>
 
             <ion-tab tab="tab-hosts">
-               <ion-nav></ion-nav>
+               <ion-router-outlet></ion-router-outlet>
             </ion-tab>
 
             <ion-tab tab="tab-curated-words">
-               <ion-nav></ion-nav>
+               <ion-router-outlet></ion-router-outlet>
             </ion-tab>
 
             <ion-tab tab="tab-taxonomy-search">
-               <ion-nav></ion-nav>
+               <ion-router-outlet></ion-router-outlet>
             </ion-tab>
 
             <ion-tab-bar slot="bottom">

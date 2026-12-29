@@ -12,13 +12,13 @@ import { Utils } from "../../../helpers/Utils";
 })
 export class AnnotateHostPage {
 
-   annotateButtonEl: HTMLIonButtonElement;
+   annotateButtonEl?: HTMLIonButtonElement;
 
-   @State() annotatedHost: IAnnotatedHost;
+   @State() annotatedHost?: IAnnotatedHost;
 
-   @Element() el: HTMLAnnotateHostPageElement;
+   @Element() el?: HTMLAnnotateHostPageElement;
 
-   hostEl: HTMLInputElement;
+   hostEl?: HTMLInputElement;
 
    placeholderText = "Enter a host name";
 
@@ -43,8 +43,6 @@ export class AnnotateHostPage {
 
       if (!this.annotatedHost) { return <div></div>; }
 
-      const isAvian = !this.annotatedHost.isAvian ? "No" : "Yes";
-
       let score = !this.annotatedHost.score ? "Unknown" : this.annotatedHost.score.toFixed(2);
 
       // Combine status and status details.
@@ -52,7 +50,7 @@ export class AnnotateHostPage {
       if (!!this.annotatedHost.statusDetails) { statusText += `: ${this.annotatedHost.statusDetails}`}
 
       // Format the synonyms
-      let synonyms = !this.annotatedHost.synonyms ? "" : this.annotatedHost.synonyms.replace(/;/g, ", ");
+      let synonyms = !this.annotatedHost.commonNameSynonyms ? "" : this.annotatedHost.commonNameSynonyms.replace(/;/g, ", ");
 
       const taxonomyLink = Utils.CreateTaxonomyDbLink(this.annotatedHost.taxonomyDB, this.annotatedHost.taxonomyID);
 
@@ -112,12 +110,6 @@ export class AnnotateHostPage {
                         labelText="Rank"
                      ></labeled-control></td>
 
-                     <td><labeled-control
-                        controlType={ControlType.text} 
-                        initialValue={isAvian}
-                        labelOrientation={LabelOrientation.top}
-                        labelText="Avian?"
-                     ></labeled-control></td>
                   </tr>
                   <tr>
                      <td class="col-1"><labeled-control

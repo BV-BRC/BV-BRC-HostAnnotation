@@ -26,6 +26,10 @@ namespace HostAnnotation.Common {
         // Action codes used in the console application.
         public static class ConsoleActionCode {
             public const string AnnotateHostGroup = "annotate_host_group";
+            public const string AnnotateHosts = "annotate_hosts";
+            public const string NormalizeAnnotatedCommonNames = "normalize_annotated_common_names";
+            public const string NormalizeIdpccCommonNames = "normalize_idpcc_common_names";
+            public const string PostProcessAnnotations = "post_process_annotations";
         }
 
         // (Custom) User identity claim types.

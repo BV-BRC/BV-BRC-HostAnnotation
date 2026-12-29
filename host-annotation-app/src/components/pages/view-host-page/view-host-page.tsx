@@ -12,9 +12,9 @@ import { Utils } from "../../../helpers/Utils";
 })
 export class ViewHostPage {
 
-   annotatedHost: IAnnotatedHost;
+   annotatedHost?: IAnnotatedHost;
 
-   @Element() el: HTMLViewHostPageElement;
+   @Element() el?: HTMLViewHostPageElement;
 
 
 
@@ -35,7 +35,8 @@ export class ViewHostPage {
 
    render() {
 
-      const isAvian = !this.annotatedHost.isAvian ? "No" : "Yes";
+      // TODO: improve this!
+      if (!this.annotatedHost) { throw new Error("Invalid annotated host"); }
 
       let score = !this.annotatedHost.score ? "Unknown" : this.annotatedHost.score.toFixed(2);
 
@@ -44,22 +45,9 @@ export class ViewHostPage {
       if (!!this.annotatedHost.statusDetails) { statusText += `: ${this.annotatedHost.statusDetails}`}
 
       // Format the synonyms
-      let synonyms = !this.annotatedHost.synonyms ? "" : this.annotatedHost.synonyms.replace(/;/g, ", ");
+      let synonyms = !this.annotatedHost.commonNameSynonyms ? "" : this.annotatedHost.commonNameSynonyms.replace(/;/g, ", ");
 
       const taxonomyLink = Utils.CreateTaxonomyDbLink(this.annotatedHost.taxonomyDB, this.annotatedHost.taxonomyID);
-
-      /*
-         <tr>
-                                 <td colSpan={2}><labeled-control
-                                    controlType={ControlType.textArea} 
-                                    initialValue={this.annotatedHost.hostText || ""}
-                                    labelOrientation={LabelOrientation.top}
-                                    labelText="Host text"
-                                 ></labeled-control></td>
-                                 <td></td>
-                              </tr>
-
-      */
 
       return (
          <Host>
@@ -124,13 +112,6 @@ export class ViewHostPage {
                                     initialValue={this.annotatedHost.rankName || ""}
                                     labelOrientation={LabelOrientation.top}
                                     labelText="Rank"
-                                 ></labeled-control></td>
-
-                                 <td><labeled-control
-                                    controlType={ControlType.text} 
-                                    initialValue={isAvian}
-                                    labelOrientation={LabelOrientation.top}
-                                    labelText="Avian?"
                                  ></labeled-control></td>
                               </tr>
                               <tr>

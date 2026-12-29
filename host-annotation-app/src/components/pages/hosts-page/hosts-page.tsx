@@ -16,16 +16,16 @@ export class HostsPage {
 
    dataTable: any;
 
-   @Element() el: HTMLHostsPageElement;
+   @Element() el!: HTMLHostsPageElement;
 
-   @State() hosts: IAnnotatedHost[];
+   @State() hosts!: IAnnotatedHost[] | null;
 
    // When the page loads (before searching occurs) empty data is expected. After the search,
    // however, if there are no results we will display a "No results" message.
    isBeforeSearch: boolean = true;
 
    // The search panel Element.
-   searchPanelEl: HTMLSearchPanelElement;
+   searchPanelEl!: HTMLSearchPanelElement | undefined;
 
 
    
@@ -46,7 +46,7 @@ export class HostsPage {
          return <div class="no-data">{noDataText}</div>; 
       }
 
-      let rows = [];
+      let rows: any[] = [];
 
       this.hosts.forEach((host_: IAnnotatedHost) => {
 
@@ -99,14 +99,13 @@ export class HostsPage {
             lengthMenu: [20, 50, 100],
             order: [], // Important: If this isn't an empty array it will move the child rows to the end!
             pageLength: 50,
-            searching: false,
-            stripeClasses: []
+            searching: false
          });
          
          const tableEl = this.el.querySelector("table.hosts");
          if (!tableEl) { throw new Error("Invalid table Element"); }
 
-         tableEl.addEventListener("click", async (event_: MouseEvent) => {
+         tableEl.addEventListener("click", async (event_: Event) => {
 
             // Get the closest TR Element to the target Element.
             const trEl = (event_.target as HTMLElement).closest(`tr`);

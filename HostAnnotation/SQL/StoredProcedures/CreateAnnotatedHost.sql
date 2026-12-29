@@ -19,7 +19,7 @@ GO
 
 CREATE PROCEDURE dbo.createAnnotatedHost
 
-	@annotatedHostID AS INT,
+	@hostID AS INT,
 	@scoreThreshold AS FLOAT
 
 AS
@@ -106,7 +106,7 @@ BEGIN
 	--==========================================================================================================
 	-- Delete an existing record for the host.
 	--==========================================================================================================
-	DELETE FROM annotated_host WHERE [host_id] = @annotatedHostID
+	DELETE FROM annotated_host WHERE [host_id] = @hostID
 	
 	--==========================================================================================================
 	-- Store all scientific name annotations in a table variable.
@@ -140,7 +140,7 @@ BEGIN
 	
 	FROM host_token_annotation hta
 	JOIN v_host_token_taxon_name_match tnm ON tnm.id = hta.taxon_name_match_id
-	WHERE hta.[host_id] = @annotatedHostID
+	WHERE hta.[host_id] = @hostID
 	AND name_class_tid IN (@scientificNameTID, @synonymNameTID, @equivalentNameTID)
 	AND is_valid = 1
 	AND algorithm_id = @algorithmID
@@ -273,7 +273,7 @@ BEGIN
 		sciNames.taxonomy_db_tid = hta.taxonomy_db_tid 
 		AND sciNames.taxonomy_id = hta.taxonomy_id
 	)
-	WHERE hta.[host_id] = @annotatedHostID
+	WHERE hta.[host_id] = @hostID
 	AND name_class_tid IN (@blastNameTID, @commonNameTID, @gbCommonNameTID)
 	AND is_valid = 1
 	AND algorithm_id = @algorithmID
@@ -465,7 +465,7 @@ BEGIN
 		@comNameTaxonomyDbTID,
 		@comNameTaxonomyID,
 		@comNameTaxonNameMatchID,
-		@annotatedHostID,
+		@hostID,
 		@sciNameRank,
 		@scientificName,
 		@sciNameIsAvian,

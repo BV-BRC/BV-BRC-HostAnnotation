@@ -42,7 +42,7 @@ export enum CurationType {
    synonym = "synonym"
 }
 
-export function CurationTypeLookup(curationType_: CurationType): string {
+export function CurationTypeLookup(curationType_: CurationType): string|null {
 
    if (!curationType_) { return null; }
 
@@ -109,7 +109,7 @@ export enum HostTokenType {
    unmodified = "unmodified"
 }
 
-export function HostTokenTypeLookup(tokenType_: HostTokenType): string {
+export function HostTokenTypeLookup(tokenType_: HostTokenType): string|null {
 
    if (!tokenType_) { return null; }
 
@@ -169,7 +169,7 @@ export enum NcbiNameClass {
    synonym = "synonym"
 }
 
-export function NcbiNameClassLookup(nameClass_: NcbiNameClass): string {
+export function NcbiNameClassLookup(nameClass_: NcbiNameClass): string|null {
    
    if (!nameClass_) { return null; }
 
@@ -264,7 +264,7 @@ export enum TaxonomyDB {
    ncbi = "ncbi"
 }
 
-export function TaxonomyDbLookup(taxDB_: TaxonomyDB): string {
+export function TaxonomyDbLookup(taxDB_: TaxonomyDB): string|null {
    
    if (!taxDB_) { return null; }
 
@@ -342,7 +342,7 @@ export interface IAuthState {
 
 // Used by the Router to update the AuthState on app-root.
 export interface IAuthStateCallback {
-   (authState_: IAuthState)
+   (authState_: IAuthState): any
 }
 
 // A function that returns a boolean value.
@@ -352,7 +352,7 @@ export interface IBoolFunction {
 
 // A callback function registered with the Router by a page.
 export interface IRouteChangeHandler {
-   ()
+   (): any
 }
 
 export interface ISideMenu {
@@ -364,5 +364,5 @@ export interface ISelectionHandler {
 }
 
 export interface IUIEventHandler {
-   (event_: UIEvent)
+   (event_: UIEvent): any
 }

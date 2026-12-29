@@ -124,8 +124,7 @@ export class HostTaxaMatchesPage {
          this.dataTable = new DataTable("table.matches", {
             dom: "ltip",
             order: [], // Important: If this isn't an empty array it will move the child rows to the end!
-            searching: false,
-            stripeClasses: []
+            searching: false
          });   
 
       } else {

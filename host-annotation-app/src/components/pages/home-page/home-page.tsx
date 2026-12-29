@@ -10,7 +10,7 @@ import { Router } from "../../../helpers/Router";
 })
 export class HomePage {
 
-   @Element() el: HTMLHomePageElement;
+   @Element() el!: HTMLHomePageElement;
 
 
    async navigate(pageKey_: PageKey) {

@@ -31,16 +31,21 @@ SELECT
 	ISNULL(tl.class_name, '') AS class_sci_name,
 	ISNULL(ah.taxon_class_cn, '') AS class_common_name,
 
-	ISNULL(tl.host_group, '') as bvbrc_host_group,
+	ISNULL(ah.host_group_override, ISNULL(tl.host_group, '')) AS bvbrc_host_group,
 
 	snTaxDB.term_key AS taxonomy_db,
 	ah.sci_name_taxonomy_id AS taxonomy_id,
 
-	h.group_id AS host_group_id
+	h.group_id AS host_group_id,
+
+	ah.status_details
 
 FROM annotated_host ah
-JOIN hosts h ON h.id = ah.[host_id]
-JOIN term snTaxDB ON snTaxDB.term_id = ah.sci_name_taxonomy_db_tid
+JOIN hosts h ON (
+	h.id = ah.[host_id]
+	AND h.is_valid = 1
+)
+LEFT JOIN term snTaxDB ON snTaxDB.term_id = ah.sci_name_taxonomy_db_tid
 LEFT JOIN v_tmp_lineage tl ON (
 	tl.taxonomy_db = snTaxDB.term_key
 	AND tl.taxonomy_id = ah.sci_name_taxonomy_id

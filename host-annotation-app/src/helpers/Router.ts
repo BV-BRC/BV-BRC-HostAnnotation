@@ -6,10 +6,10 @@ import { IRouteChangeHandler, PageKey } from "../global/Types";
 export class _Router {
 
    // Pages that register event handlers will be notified when the route changes to their pageKey.
-   eventHandlers: Map<PageKey, IRouteChangeHandler>;
+   eventHandlers!: Map<PageKey, IRouteChangeHandler>;
 
    // A reference to the ion-router's DOM Element.
-   routerEl: HTMLIonRouterElement;
+   routerEl!: HTMLIonRouterElement;
 
    
    // C-tor
@@ -37,7 +37,7 @@ export class _Router {
          const routePage = ev_.detail.to as PageKey;
 
          // If an event handler callback has been registered for this page key, call it.
-         if (this.eventHandlers.has(routePage)) { this.eventHandlers.get(routePage)(); }
+         this.eventHandlers.get(routePage)?.();
       })
    }
 

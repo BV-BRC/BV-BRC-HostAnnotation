@@ -1,9 +1,40 @@
 
 
 -- Use this query to populate a CSV file containing all annotated host names.
+-- Note that common names might be overridden by "temp_annotation_override" (from Elliot's spreadsheet updates)
+-- or the iDPCC species dictionary.
 
--- Return annotated hosts from a specific group whose common name might be overridden by an iDPCC common name.
-DECLARE @hostGroupID int = 31626
+-- CSV header: host_text,rank_name,scientific_name,common_name,common_name_synonyms,host_group
+
+SELECT
+    ah.host_text,
+	ISNULL(TRIM(ah.rank_name), '') AS rank_name,
+    ISNULL(TRIM(ah.scientific_name), '') AS scientific_name,
+    common_name = TRIM(ISNULL(CASE 
+	    WHEN ao.common_name IS NOT NULL THEN ao.common_name
+	    WHEN idpcc.common_name IS NOT NULL THEN idpcc.common_name
+	    ELSE ah.common_name
+    END, '')),
+	ISNULL(TRIM(ah.com_name_synonyms), '') AS common_name_synonyms,
+	host_group = TRIM(ISNULL(CASE
+		WHEN idpcc.Species_Type = 'Non-human mammal' THEN 'Nonhuman Mammal'
+		WHEN ISNULL(idpcc.Species_Type, '') <> '' THEN idpcc.Species_Type
+		ELSE ah.bvbrc_host_group
+	END, ''))
+
+FROM v_annotated_host ah
+LEFT JOIN temp_annotation_override ao on ao.host_id = ah.host_id
+LEFT JOIN idpcc_species_dictionary idpcc ON (
+    idpcc.Host_Species = ah.scientific_name
+    AND idpcc.overrides_common_name = 1
+)
+WHERE ah.host_group_id in (31626, 102726, 103026)
+ORDER BY ah.host_text
+
+
+
+
+/* The version prior to 11/09/26 
 
 -- Header row for CSV export: 
 -- host_text,rank_name,scientific_name,common_name,com_name_synonyms,lineage,class_sci_name,class_common_name,host_group,taxonomy_db,taxonomy_id
@@ -68,9 +99,9 @@ FROM (
 		-- If there are multiple iDPCC common names (multiple records) for a single Host_Species (scientific name), combine
 		-- them into a single record as a semicolon-delimited list of common names.
 		SELECT isd.Host_Species,
-			idpcc_common_names = STRING_AGG(isd.Host_Common_Name, ';'),
+			idpcc_common_names = STRING_AGG(isd.common_name, ';'),
 			idpcc_filtered_names = STRING_AGG(
-				REPLACE(REPLACE(REPLACE(REPLACE(isd.Host_Common_Name, ' sp.', '') , 's', ''), '-', ' '), 'a', 'e'),';'),
+				REPLACE(REPLACE(REPLACE(REPLACE(isd.common_name, ' sp.', '') , 's', ''), '-', ' '), 'a', 'e'),';'),
 			idpcc_host_group = MAX(isd.Species_Type)
 
 		FROM idpcc_species_dictionary isd
@@ -83,3 +114,4 @@ FROM (
 ) bvbrc_and_idpcc
 
 ORDER BY host_text
+*/

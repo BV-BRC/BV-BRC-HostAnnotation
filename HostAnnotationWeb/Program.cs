@@ -72,6 +72,9 @@ builder.Services
         options_.SecretKey = secretKey;
     });
 
+// Bind Database section to DatabaseOptions and register IOptions<DatabaseOptions>.
+builder.Services.Configure<DatabaseOptions>(builder.Configuration.GetSection("Database"));
+
 // Add the account service.
 builder.Services.AddSingleton<IAccountService, AccountService>();
 

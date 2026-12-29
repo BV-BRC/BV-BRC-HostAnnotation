@@ -2,21 +2,21 @@
 import { TaxonomyDB } from "../global/Types";
 
 export interface IAnnotatedHost {
-   algorithmID: number;
+   ahID: number;
+   bvbrcHostGroup: string;
    classCommonName: string;
    classScientificName: string;
    commonName: string;
+   commonNameSynonyms: string;
+   hostGroupID: number;
    hostID: number;
    hostText: string;
-   id: number;
-   isAvian: boolean;
+   lineage: string;
    rankName: string;
    scientificName: string;
    score: number;
    status: string;
    statusDetails: string;
-   synonyms: string;
-   taxonNameMatchID: number;
    taxonomyDB: TaxonomyDB;
    taxonomyID: number;
 }

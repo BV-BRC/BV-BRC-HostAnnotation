@@ -1,7 +1,7 @@
 
 import { Component, Element, Host, h, State } from '@stencil/core';
 import { TaxonomyService } from '../../../services/TaxonomyService';
-import DataTable from 'datatables.net-dt';
+import { DataTable, Api } from 'datatables.net-dt';
 import { HeaderControlType, NcbiNameClassLookup, PageKey, TaxonomyDB, TaxonomyDbLookup } from "../../../global/Types";
 import { ITaxonName } from "../../../models/ITaxonName";
 //import { Router } from "../../../helpers/Router";
@@ -15,25 +15,25 @@ import { Utils } from "../../../helpers/Utils";
 })
 export class TaxonomySearchPage {
 
-   dataTable;
+   dataTable: Api<any> | null = null;
 
-   @Element() el: HTMLTaxonomySearchPageElement;
+   @Element() el!: HTMLTaxonomySearchPageElement;
 
-   filterTypesEl: HTMLSelectElement;
+   filterTypesEl: HTMLSelectElement | null = null;
 
    // When the page loads (before searching occurs) empty data is expected. After the search,
    // however, if there are no results we will display a "No results" message.
    isBeforeSearch: boolean = true;
 
    // The "no data available" Element.
-   noDataEl: HTMLElement;
+   noDataEl: HTMLElement | null = null;
 
    // The tbody Element of the taxa table.
-   tableBodyEl: HTMLElement;
+   tableBodyEl: HTMLTableSectionElement | null = null;
 
-   tableContainerEl: HTMLTableElement;
+   tableContainerEl: HTMLTableElement | null = null;
 
-   @State() taxa: ITaxonName[];
+   @State() taxa: ITaxonName[]|unknown;
 
 
    async componentDidLoad() {
@@ -51,7 +51,7 @@ export class TaxonomySearchPage {
       if (!this.tableContainerEl) { console.error("Invalid table container Element"); }
 
 
-      this.tableBodyEl.addEventListener("click", async (event_: MouseEvent) => {
+      this.tableBodyEl!.addEventListener("click", async (event_: MouseEvent) => {
 
          // Get the closest TR Element to the target Element.
          const trEl = (event_.target as HTMLElement).closest(`tr`);
@@ -66,7 +66,7 @@ export class TaxonomySearchPage {
          await this.viewTaxon(taxonIdentifier);
       })
 
-      this.tableContainerEl.setAttribute("data-is-visible", "false");
+      this.tableContainerEl!.setAttribute("data-is-visible", "false");
       
       return;
    }
@@ -75,14 +75,14 @@ export class TaxonomySearchPage {
 
       if (!Array.isArray(this.taxa) || this.taxa.length < 1) {
          // Display the "no data available" panel. 
-         this.tableContainerEl.setAttribute("data-is-visible", "false");
-         this.noDataEl.setAttribute("data-is-visible", "true");
+         this.tableContainerEl!.setAttribute("data-is-visible", "false");
+         this.noDataEl!.setAttribute("data-is-visible", "true");
          return;
       }
 
       // Display the taxa table.
-      this.tableContainerEl.setAttribute("data-is-visible", "true");
-      this.noDataEl.setAttribute("data-is-visible", "false");
+      this.tableContainerEl!.setAttribute("data-is-visible", "true");
+      this.noDataEl!.setAttribute("data-is-visible", "false");
 
       if (this.dataTable != null) { this.dataTable.clear(); }
 
@@ -116,7 +116,7 @@ export class TaxonomySearchPage {
          if (this.dataTable != null) {
             this.dataTable.row.add(tr);
          } else {
-            this.tableBodyEl.appendChild(tr);
+            this.tableBodyEl!.appendChild(tr);
          }
       })
 
@@ -128,8 +128,7 @@ export class TaxonomySearchPage {
             lengthMenu: [20, 50, 100],
             order: [], // Important: If this isn't an empty array it will move the child rows to the end!
             pageLength: 50,
-            searching: false,
-            stripeClasses: []
+            searching: false
          });   
 
       } else {
@@ -143,10 +142,10 @@ export class TaxonomySearchPage {
    
    async search(searchText_: string) {
 
-      let taxonomyDB = null;
+      let taxonomyDB: TaxonomyDB | null = null;
 
       // Look for a filter type selection.
-      if (!!this.filterTypesEl) { taxonomyDB = this.filterTypesEl.value; }
+      if (!!this.filterTypesEl) { taxonomyDB = this.filterTypesEl.value as TaxonomyDB; }
 
       searchText_ = Utils.safeTrim(searchText_);
       if (!searchText_ || searchText_.length < 3) { alert("Please enter at least 3 characters"); return; }

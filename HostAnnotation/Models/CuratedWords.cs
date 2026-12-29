@@ -90,7 +90,7 @@ namespace HostAnnotation.Models {
 
             foreach (CuratedWord fc_ in filteredCharacters) {
 
-                if (fc_ == null || string.IsNullOrEmpty(fc_.searchTextFiltered) || string.IsNullOrEmpty(fc_.alternateTextFiltered)) { continue; }
+                if (fc_ == null || string.IsNullOrEmpty(fc_.searchTextFiltered)) { continue; }
 
                 modifiedText = modifiedText.Replace(fc_.searchTextFiltered!, fc_.alternateTextFiltered);
             }

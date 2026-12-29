@@ -4,7 +4,7 @@ using HostAnnotation.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 
 internal class Program {
 
@@ -78,15 +78,29 @@ internal class Program {
         // Run the synchronous work on the thread-pool to avoid blocking the caller thread.
         var sw = System.Diagnostics.Stopwatch.StartNew();
 
+        int hostCount = 0;
+
         try {
             switch (actionCode) {
 
                 case Names.ConsoleActionCode.AnnotateHostGroup:
-                    int hostCount = await AnnotateHostGroup(args, host);
+                    hostCount = await AnnotateHostGroup(args, host);
                     break;
 
-                case Names.ConsoleActionCode.NormalizeCommonNames:
-                    await NormalizeCommonNames(args, host);
+                case Names.ConsoleActionCode.AnnotateHosts:
+                    hostCount = await AnnotateHosts(args, host);
+                    break;
+
+                case Names.ConsoleActionCode.NormalizeAnnotatedCommonNames:
+                    await NormalizeAnnotatedCommonNames(args, host);
+                    break;
+
+                case Names.ConsoleActionCode.NormalizeIdpccCommonNames:
+                    await NormalizeIdpccCommonNames(args, host);
+                    break;
+
+                case Names.ConsoleActionCode.PostProcessAnnotations:
+                    await PostProcessAnnotations(args, host);
                     break;
 
                 default:
@@ -144,6 +158,59 @@ internal class Program {
         return hostCount;
     }
 
+    // Call the AnnotationService.annotateHosts method.
+    private static async Task<int> AnnotateHosts(string[] args_, IHost host_) {
+
+        // Resolve the service and logger.
+        using var scope = host_.Services.CreateScope();
+        var annotationService = scope.ServiceProvider.GetRequiredService<IAnnotationService>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+        if (args_.Length < 1) {
+            logger.LogError($"The host IDs parameter is required");
+            return 0;
+        }
+
+        var hostIDs = new List<int>();
+
+        var strHostIDs = args_[1];
+        if (string.IsNullOrEmpty(strHostIDs)) {
+            logger.LogError($"The host IDs parameter is empty");
+            return 0;
+        }
+
+        foreach (var strHostID in strHostIDs.Split(",", StringSplitOptions.RemoveEmptyEntries)) {
+
+            if (!int.TryParse(strHostID, out var hostID)) {
+                logger.LogError($"Unable to parse host ID {strHostID} as an integer");
+                continue;
+            }
+
+            hostIDs.Add(hostID);
+        }
+
+        if (hostIDs.Count == 0) {
+            logger.LogError($"The host IDs parameter could not be converted to integers");
+            return 0;
+        }
+
+
+        int hostCount = await annotationService.annotateHosts(hostIDs);
+
+        /*
+        // Log the request
+        logger.LogInformation("Running annotateHosts for group {GroupId}, maxHosts={MaxHosts}",
+                parseResult.groupId, parseResult.maxHosts?.ToString() ?? "null");
+
+        // Run the synchronous work on the thread-pool to avoid blocking the caller thread.
+        hostCount = await annotationService.annotateHosts();*/
+
+        logger.LogInformation("annotateHostGroup finished and processed {HostCount} hosts", hostCount);
+
+        return hostCount;
+    }
+
+
     private static void LogBasicUsage(ILogger<Program> logger_) {
         logger_.LogError("Usage:");
         logger_.LogError("\tHostAnnotationConsole <action code> <action-specific parameters>");
@@ -190,22 +257,51 @@ internal class Program {
     }
 
 
-    private static async Task<bool> NormalizeCommonNames(string[] args_, IHost host_) {
+    private static async Task<bool> NormalizeAnnotatedCommonNames(string[] args_, IHost host_) {
+
+        int? groupID = null;
+        if (args_.Length > 1) {
+            var strGroupID = args_[1];
+            if (!string.IsNullOrEmpty(strGroupID) && int.TryParse(strGroupID, out int testGroupID)) {
+                groupID = testGroupID;
+            }
+        }
 
         // Resolve the service and logger.
         using var scope = host_.Services.CreateScope();
         var annotationService = scope.ServiceProvider.GetRequiredService<IAnnotationService>();
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
-        var result = await annotationService.normalizeAllCommonNames();
+        var result = await annotationService.normalizeAnnotatedCommonNames(groupID);
+        // normalizeAnnotatedSynonyms();
         if (result.isFailure) {
             logger.LogError(result.getErrorMessage());
+        } else {
+            var message = result.value ?? "Annotated common names were normalized";
+            logger.LogInformation($"\n\n{message}\n\n");
         }
 
         return true;
     }
 
 
+    private static async Task<bool> NormalizeIdpccCommonNames(string[] args_, IHost host_) {
+
+        // Resolve the service and logger.
+        using var scope = host_.Services.CreateScope();
+        var annotationService = scope.ServiceProvider.GetRequiredService<IAnnotationService>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+        var result = await annotationService.normalizeIdpccCommonNames();
+        if (result.isFailure) {
+            logger.LogError(result.getErrorMessage());
+        } else {
+            var message = result.value ?? "iDPCC common names were normalized";
+            logger.LogInformation($"\n\n{message}\n\n");
+        }
+
+        return true;
+    }
 
     // Parse parameters for annotateHostGroup from the command line arguments.
     private static (bool success, int groupId, int? maxHosts) ParseAnnotateHostGroupArgs(string[] args) {
@@ -247,5 +343,51 @@ internal class Program {
         }
 
         return (true, groupId.Value, maxHosts);
-    } 
+    }
+
+
+    // TODO: test this!!!
+    private static async Task<bool> PostProcessAnnotations(string[] args_, IHost host_) {
+
+        // Resolve the service and logger.
+        using var scope = host_.Services.CreateScope();
+        var annotationService = scope.ServiceProvider.GetRequiredService<IAnnotationService>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+        if (args_.Length < 1) {
+            logger.LogError("Invalid group_ids parameter (missing)");
+            return false;
+        }
+
+        var strGroupIDs = args_[1];
+        if (string.IsNullOrEmpty(strGroupIDs)) {
+            logger.LogError("Invalid group_ids parameter (empty)");
+            return false;
+        }
+
+        var groupIDs = new List<int>();
+
+        foreach (var strGroupID in strGroupIDs.Split(",", StringSplitOptions.RemoveEmptyEntries)) {
+
+            if (!int.TryParse(strGroupID, out var groupID)) {
+                logger.LogError($"Unable to parse group ID {strGroupID} as an integer");
+                return false;
+            }
+            
+            groupIDs.Add(groupID);
+        }
+
+        // Post-process the annotations
+        var result = await annotationService.postProcessAnnotations(groupIDs);
+
+        if (result.isFailure) {
+            logger.LogError(result.getErrorMessage());
+        } else {
+            var message = result.value ?? $"Annotations in host groups {strGroupIDs} were post-processed";
+            logger.LogInformation($"\n\n{message}\n\n");
+        }
+
+        return true;
+    }
+
 }

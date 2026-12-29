@@ -19,7 +19,15 @@ namespace HostAnnotation.Models {
         public string? text { get; set; }
 
 
+        // C-tor
+        public HostQuery() { }
 
+        // C-tor
+        public HostQuery(string filteredText_, int id_, string text_) {
+            filteredText = filteredText_;
+            id = id_;
+            text = text_;
+        }
 
 
     }

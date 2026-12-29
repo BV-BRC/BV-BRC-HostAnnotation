@@ -13,9 +13,9 @@ import { Router } from "../../helpers/Router";
 export class AppRoot {
 
    // The component will re-render when the AuthState is modified.
-   @State() authState: AuthState;
+   @State() authState: AuthState | undefined;
    
-   @Element() el: HTMLAppRootElement;
+   @Element() el!: HTMLAppRootElement;
 
 
 
@@ -52,6 +52,8 @@ export class AppRoot {
 
       let routes;
 
+      if (!this.authState) { throw new Error("Invalid authentication state"); }
+      
       if (!this.authState.isAuthenticated) {
 
          console.log("unauthenticated routes")
@@ -144,7 +146,7 @@ export class AppRoot {
       return (
          <ion-app>
             <ion-router useHash={true}>{routes}</ion-router>
-            <ion-nav></ion-nav>
+            <ion-router-outlet></ion-router-outlet>
          </ion-app>
       )
    }

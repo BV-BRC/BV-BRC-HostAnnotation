@@ -9,7 +9,7 @@ import { WebServiceKey } from "../global/Types";
 export class _TaxonomyService {
 
 
-   async getTaxonName(id_: number): Promise<ITaxonName> {
+   async getTaxonName(id_: number): Promise<ITaxonName|null> {
 
       const data = {
          id: id_
@@ -24,7 +24,7 @@ export class _TaxonomyService {
    }
 
 
-   async searchTaxonomyDBs(searchText_: string, taxonomyDB_?: TaxonomyDB): Promise<ITaxonName[]> {
+   async searchTaxonomyDBs(searchText_: string, taxonomyDB_?: TaxonomyDB|null): Promise<ITaxonName[]|null> {
 
       const data = {
          searchText: searchText_,

@@ -17,17 +17,17 @@ export class CuratedWordsPage {
 
    dataTable: any;
 
-   @Element() el: HTMLCuratedWordsPageElement;
+   @Element() el!: HTMLCuratedWordsPageElement;
 
-   filterTypesEl: HTMLSelectElement;
+   filterTypesEl!: HTMLSelectElement | undefined;
 
    // When the page loads (before searching occurs) empty data is expected. After the search,
    // however, if there are no results we will display a "No results" message.
    isBeforeSearch: boolean = true;
 
-   searchPanelEl: HTMLSearchPanelElement;
+   searchPanelEl!: HTMLSearchPanelElement | undefined;
 
-   @State() words: ICuratedWord[];
+   @State() words!: ICuratedWord[] | null;
 
   
    // Add a new curated word.
@@ -54,7 +54,7 @@ export class CuratedWordsPage {
          return <div class="no-data">{noDataText}</div>; 
       }
 
-      let rows = [];
+      let rows: any[] = [];
 
       this.words.forEach((word_: ICuratedWord) => {
 
@@ -107,14 +107,13 @@ export class CuratedWordsPage {
             lengthMenu: [20, 50, 100],
             order: [], // Important: If this isn't an empty array it will move the child rows to the end!
             pageLength: 50,
-            searching: false,
-            stripeClasses: []
+            searching: false
          });
          
          const tableEl = this.el.querySelector("table.words");
          if (!tableEl) { throw new Error("Invalid table Element"); }
 
-         tableEl.addEventListener("click", async (event_: MouseEvent) => {
+         tableEl.addEventListener("click", async (event_: Event) => {
 
             // Get the closest TR Element to the target Element.
             const trEl = (event_.target as HTMLElement).closest(`tr`);
@@ -157,7 +156,7 @@ export class CuratedWordsPage {
       this.isBeforeSearch = false;
 
       // Look for a filter type selection.
-      let type = !this.filterTypesEl ? null : this.filterTypesEl.value as CurationType;
+      let type = !this.filterTypesEl ? undefined : this.filterTypesEl.value as CurationType;
 
       // Call the web service
       this.words = await CuratedWordsService.searchCuratedWords(searchText_, type);

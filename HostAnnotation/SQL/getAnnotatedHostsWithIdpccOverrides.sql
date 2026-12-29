@@ -1,10 +1,10 @@
 
--- Return annotated hosts from a specific group whose common name might be overridden by an iDPCC common name.
-DECLARE @hostGroupID int = 31626
+-- Return annotated hosts from specific groups whose common name might be overridden by an iDPCC common name.
+-- Note that multiple group IDs are used instead of declaring a single group ID (previously we used "DECLARE @hostGroupID int = 31626")
 
 -- Header row for CSV export: host_text,rank_name,scientific_name,common_name,com_name_synonyms,lineage,class_sci_name,class_common_name,bvbrc_host_group,idpcc_host_group,taxonomy_db,taxonomy_id,common_name_source,bvbrc_common_name,idpcc_common_names,idpcc_multiple_cn
 SELECT 
-	-- [host_id],
+	[host_id],
 	-- host_group_id,
 	host_text,
 	-- score,
@@ -55,7 +55,7 @@ SELECT
 	ISNULL(idpcc_common_names, '') AS idpcc_common_names,
 	idpcc_multiple_cn = CASE WHEN idpcc_filtered_names LIKE '%;%' THEN 'yes' ELSE '' END
 FROM (
-	select
+	SELECT
 		-- Columns from v_annotated_host
 		[host_id],
 		h.group_id AS host_group_id,
@@ -89,18 +89,18 @@ FROM (
 		-- If there are multiple iDPCC common names (multiple records) for a single Host_Species (scientific name), combine
 		-- them into a single record as a semicolon-delimited list of common names.
 		SELECT isd.Host_Species,
-			idpcc_common_names = STRING_AGG(isd.Host_Common_Name, ';'),
+			idpcc_common_names = STRING_AGG(isd.common_name, ';'),
 			idpcc_filtered_names = STRING_AGG(
-				REPLACE(REPLACE(REPLACE(REPLACE(isd.Host_Common_Name, ' sp.', '') , 's', ''), '-', ' '), 'a', 'e'),';'),
+				REPLACE(REPLACE(REPLACE(REPLACE(isd.common_name, ' sp.', '') , 's', ''), '-', ' '), 'a', 'e'),';'),
 			idpcc_host_group = MAX(isd.Species_Type)
 
 		FROM idpcc_species_dictionary isd
 		GROUP BY isd.Host_Species
 
 	) idpcc ON idpcc.Host_Species = ah.scientific_name
-	where h.group_id = @hostGroupID
+	where h.group_id >= 31626
 	AND h.is_valid = 1
 
 ) bvbrc_and_idpcc
 
-ORDER BY scientific_name
+ORDER BY host_text
